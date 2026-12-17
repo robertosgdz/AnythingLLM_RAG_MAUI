@@ -1,0 +1,248 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:AnythingLLM_RAG_MAUI.ViewModels"
+             xmlns:models="clr-namespace:AnythingLLM_RAG.Core.Models;assembly=AnythingLLM_RAG.Core"
+             xmlns:toolkit="clr-namespace:AnythingLLM_RAG_MAUI.Views"
+             x:Class="AnythingLLM_RAG_MAUI.Views.MainPage"
+             Title="AnythingLLM RAG Client"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#FFFFFF">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <!-- ==================== PALETA BLANCO Y NEGRO ==================== -->
+            <Color x:Key="SidebarBg">#111827</Color>
+            <Color x:Key="MainBg">#FFFFFF</Color>
+            <Color x:Key="SurfaceLight">#F3F4F6</Color>
+            <Color x:Key="BorderLight">#E5E7EB</Color>
+            <Color x:Key="TextDark">#111827</Color>
+            <Color x:Key="TextGray">#6B7280</Color>
+            <Color x:Key="AccentBlack">#111827</Color>
+
+            <!-- ESTILOS -->
+            <Style x:Key="BtnPrimary" TargetType="Button">
+                <Setter Property="BackgroundColor" Value="{StaticResource AccentBlack}"/>
+                <Setter Property="TextColor" Value="White"/>
+                <Setter Property="CornerRadius" Value="8"/>
+                <Setter Property="FontAttributes" Value="Bold"/>
+                <Setter Property="HeightRequest" Value="40"/>
+            </Style>
+
+            <Style x:Key="BtnOutline" TargetType="Button">
+                <Setter Property="BackgroundColor" Value="Transparent"/>
+                <Setter Property="TextColor" Value="{StaticResource TextGray}"/>
+                <Setter Property="BorderColor" Value="{StaticResource TextGray}"/>
+                <Setter Property="BorderWidth" Value="1"/>
+                <Setter Property="CornerRadius" Value="8"/>
+                <Setter Property="HeightRequest" Value="40"/>
+            </Style>
+            <toolkit:InvertirBool x:Key="Invertir"/>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <Grid ColumnDefinitions="260, *, 300" RowDefinitions="Auto, *">
+
+        <!-- ==================== HEADER (Arriba) ==================== -->
+        <Grid Grid.Column="0" Grid.ColumnSpan="3" BackgroundColor="{StaticResource SidebarBg}" 
+              Padding="20,10" HeightRequest="60" ColumnDefinitions="Auto, *, Auto">
+            <HorizontalStackLayout Spacing="15" VerticalOptions="Center">
+                <Border StrokeThickness="0" BackgroundColor="#374151" 
+                        HeightRequest="32" WidthRequest="32" StrokeShape="RoundRectangle 8">
+                    <Label Text="AI" TextColor="White" FontAttributes="Bold" 
+                           HorizontalOptions="Center" VerticalOptions="Center"/>
+                </Border>
+                <Label Text="AnythingLLM Client" TextColor="White" FontSize="18" 
+                       FontAttributes="Bold" VerticalOptions="Center"/>
+            </HorizontalStackLayout>
+            <HorizontalStackLayout Grid.Column="2" Spacing="10" VerticalOptions="Center">
+                <ActivityIndicator IsRunning="{Binding Ocupado}" IsVisible="{Binding Ocupado}" Color="White" HeightRequest="18" WidthRequest="18"/>
+                <Label Text="{Binding StatusMessage}" TextColor="#9CA3AF"
+                       FontSize="12" VerticalOptions="Center" HorizontalTextAlignment="End"/>
+            </HorizontalStackLayout>
+        </Grid>
+
+        <!-- ==================== SIDEBAR IZQUIERDA ==================== -->
+        <Grid Grid.Column="0" Grid.Row="1" BackgroundColor="{StaticResource SidebarBg}" RowDefinitions="Auto, *, Auto, Auto" Padding="15">
+            <Label Text="WORKSPACES" TextColor="#6B7280" FontSize="11" FontAttributes="Bold" Margin="0,5,0,10"/>
+
+            <CollectionView Grid.Row="1" ItemsSource="{Binding Workspaces}" SelectionMode="Single"
+                            SelectedItem="{Binding SelectedWorkspace}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:Workspace">
+                        <Border StrokeThickness="0" BackgroundColor="Transparent" Margin="0,4" Padding="12" StrokeShape="RoundRectangle 8">
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="CommonStates">
+                                    <VisualState x:Name="Normal" />
+                                    <VisualState x:Name="Selected">
+                                        <VisualState.Setters>
+                                            <Setter Property="BackgroundColor" Value="#374151" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+                            <VerticalStackLayout>
+                                <Label Text="{Binding Name}" TextColor="White" FontAttributes="Bold"/>
+                                <Label Text="{Binding Slug}" TextColor="#9CA3AF" FontSize="10"/>
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <VerticalStackLayout Grid.Row="2" Spacing="8" Margin="0,15,0,0">
+                <Button Text="+ Nuevo Workspace" Command="{Binding CreateWorkspaceCommand}"
+                        BackgroundColor="White" TextColor="{StaticResource TextDark}" FontAttributes="Bold" CornerRadius="8" HeightRequest="36"/>
+                <Button Text="Recargar" Command="{Binding LoadWorkspacesCommand}" 
+                        BackgroundColor="Transparent" TextColor="#9CA3AF" BorderColor="#4B5563" BorderWidth="1" CornerRadius="8" HeightRequest="36"/>
+                <Button Text="🗑️ Borrar Workspace" Command="{Binding DeleteWorkspaceCommand}" 
+                        BackgroundColor="Transparent" TextColor="#EF4444" BorderColor="#7F1D1D" BorderWidth="1" CornerRadius="8" HeightRequest="36"/>
+            </VerticalStackLayout>
+
+            <!-- Conexión: dirección de la API y clave (se guarda cifrada en el equipo) -->
+            <VerticalStackLayout Grid.Row="3" Spacing="6" Margin="0,20,0,0">
+                <Label Text="CONEXIÓN" TextColor="#6B7280" FontSize="11" FontAttributes="Bold"/>
+                <Entry Text="{Binding ConexionUrl}" Placeholder="http://localhost:3001/api" FontSize="11"
+                       TextColor="White" PlaceholderColor="#6B7280" BackgroundColor="#1F2937"/>
+                <Entry Text="{Binding ConexionClave}" Placeholder="Clave de la API" IsPassword="True" FontSize="11"
+                       TextColor="White" PlaceholderColor="#6B7280" BackgroundColor="#1F2937"/>
+                <Button Text="Guardar y conectar" Command="{Binding GuardarConexionCommand}"
+                        BackgroundColor="Transparent" TextColor="#9CA3AF" BorderColor="#4B5563" BorderWidth="1" CornerRadius="8" HeightRequest="36" FontSize="12"/>
+            </VerticalStackLayout>
+        </Grid>
+
+        <!-- ==================== MAIN: CHAT ==================== -->
+        <Grid Grid.Column="1" Grid.Row="1" RowDefinitions="Auto, *, Auto" BackgroundColor="{StaticResource MainBg}">
+            <Border Grid.Row="0" Stroke="{StaticResource BorderLight}" StrokeThickness="0,0,0,1" 
+                    BackgroundColor="{StaticResource MainBg}" Padding="20,15">
+                <Grid ColumnDefinitions="*, Auto">
+                    <VerticalStackLayout>
+                        <Label Text="{Binding SelectedWorkspace.Name, TargetNullValue='Selecciona un Workspace'}" 
+                               TextColor="{StaticResource TextDark}" FontSize="16" FontAttributes="Bold"/>
+                        <Label Text="{Binding TextoModo}" TextColor="{StaticResource TextGray}" FontSize="12"/>
+                    </VerticalStackLayout>
+                    <HorizontalStackLayout Grid.Column="1" Spacing="10">
+                        <RadioButton Content="Chat" IsChecked="True" Value="chat" CheckedChanged="OnModeChanged" TextColor="{StaticResource TextDark}"/>
+                        <RadioButton Content="Query" Value="query" CheckedChanged="OnModeChanged" TextColor="{StaticResource TextDark}"/>
+                    </HorizontalStackLayout>
+                </Grid>
+            </Border>
+
+            <ScrollView Grid.Row="1" x:Name="ChatScroll" Padding="20">
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding ChatHistory}" Spacing="15">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate>
+                            <Border StrokeThickness="0" BackgroundColor="{StaticResource SurfaceLight}" StrokeShape="RoundRectangle 12" Padding="15">
+                                <Label Text="{Binding .}" TextColor="{StaticResource TextDark}" FontSize="14" LineHeight="1.4"/>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </ScrollView>
+
+            <Grid Grid.Row="2" ColumnDefinitions="*, Auto" Padding="20" BackgroundColor="{StaticResource MainBg}">
+                <Border Stroke="{StaticResource BorderLight}" StrokeThickness="1" BackgroundColor="White" 
+                        StrokeShape="RoundRectangle 8" Margin="0,0,10,0" Padding="10,0">
+                    <Editor Text="{Binding UserMessage}" Placeholder="Escribe tu mensaje..." PlaceholderColor="{StaticResource TextGray}"
+                            TextColor="{StaticResource TextDark}" AutoSize="TextChanges" MaximumHeightRequest="120" BackgroundColor="Transparent"/>
+                </Border>
+                <Button Grid.Column="1" Text="Enviar" Command="{Binding SendMessageCommand}" IsEnabled="{Binding Ocupado, Converter={StaticResource Invertir}}" 
+                        Style="{StaticResource BtnPrimary}" WidthRequest="80" VerticalOptions="End"/>
+            </Grid>
+        </Grid>
+
+        <!-- ==================== SIDEBAR: DOCS Y AJUSTES ==================== -->
+        <Grid Grid.Column="2" Grid.Row="1" BackgroundColor="White" RowDefinitions="Auto, *, Auto, Auto, *" Padding="15">
+            <BoxView Grid.RowSpan="5" HorizontalOptions="Start" WidthRequest="1" Color="{StaticResource BorderLight}" Margin="-15,0,0,0"/>
+
+            <!-- 1. DOCS HEADER -->
+            <Label Grid.Row="0" Text="DOCUMENTOS" TextColor="{StaticResource TextGray}" FontSize="11" FontAttributes="Bold" Margin="0,10,0,10"/>
+
+            <!-- 2. DOCS LISTA-->
+            <!-- Lista Docs -->
+            <CollectionView Grid.Row="1" ItemsSource="{Binding CurrentDocuments}" EmptyView="Sin documentos">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:Document">
+                        <Border BackgroundColor="{StaticResource SurfaceLight}" StrokeThickness="0" 
+                    Padding="12" Margin="0,0,0,8" StrokeShape="RoundRectangle 6">
+                            <Grid ColumnDefinitions="Auto, *, Auto">
+
+                                <!-- Icono documento -->
+                                <Label Grid.Column="0" Text="📄" VerticalOptions="Center" 
+                           TextColor="{StaticResource TextDark}" Margin="0,0,8,0"/>
+
+                                <!-- Nombre del documento -->
+                                <Label Grid.Column="1" Text="{Binding Title}" TextColor="{StaticResource TextDark}" 
+                           FontSize="11" LineBreakMode="TailTruncation" VerticalOptions="Center"/>
+
+                                <!-- Botón borrar (rojo pequeño) -->
+                                <Button Grid.Column="2"
+                            Text="🗑️"
+                            FontSize="11"
+                            HeightRequest="28"
+                            WidthRequest="32"
+                            Padding="0"
+                            BackgroundColor="Transparent"
+                            TextColor="#EF4444"
+                            Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, 
+                                      Path=BindingContext.DeleteDocumentCommand}"
+                            CommandParameter="{Binding .}"/>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+
+            <!-- 3. BOTÓN SUBIR -->
+            <Button Grid.Row="2" Text="📤 Subir Documento" Command="{Binding UploadDocumentCommand}" 
+                    Style="{StaticResource BtnOutline}" Margin="0,15" HeightRequest="35" FontSize="12"/>
+
+            <!-- 4. AJUSTES -->
+            <Border Grid.Row="3" Stroke="{StaticResource BorderLight}" StrokeThickness="1" 
+                    BackgroundColor="White" Padding="10" Margin="0,15" StrokeShape="RoundRectangle 8">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="CONFIGURACIÓN" TextColor="{StaticResource TextGray}" FontSize="10" FontAttributes="Bold"/>
+
+                    <Label Text="System Prompt:" TextColor="{StaticResource TextDark}" FontSize="11"/>
+                    <Editor Text="{Binding EditableSystemPrompt}" HeightRequest="60" FontSize="11" 
+                            BackgroundColor="{StaticResource SurfaceLight}" TextColor="{StaticResource TextDark}"/>
+
+                    <Grid ColumnDefinitions="*, Auto">
+                        <Label Text="Contexto (Top N):" TextColor="{StaticResource TextDark}" FontSize="11" VerticalOptions="Center"/>
+                        <Label Text="{Binding EditableTopN, StringFormat='{0:F0}'}" TextColor="{StaticResource TextDark}" FontAttributes="Bold" Grid.Column="1"/>
+                    </Grid>
+                    <Slider Minimum="1" Maximum="12" Value="{Binding EditableTopN}" MinimumTrackColor="Black" ThumbColor="Black"/>
+
+                    <Button Text="Guardar Ajustes" Command="{Binding SaveSettingsCommand}" 
+                            BackgroundColor="Black" TextColor="White" HeightRequest="30" FontSize="11" CornerRadius="6"/>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- 5. TRAZABILIDAD (Arreglado el solapamiento) -->
+            <Grid Grid.Row="4" RowDefinitions="Auto, *">
+                <Label Text="TRAZABILIDAD (CHUNKS)" TextColor="{StaticResource TextGray}" FontSize="11" FontAttributes="Bold" Margin="0,10,0,5"/>
+
+                <CollectionView Grid.Row="1" ItemsSource="{Binding ResponseSources}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:Source">
+                            <Border BackgroundColor="White" Stroke="{StaticResource BorderLight}" StrokeThickness="1" 
+                                    Padding="12" Margin="0,0,0,10" StrokeShape="RoundRectangle 8">
+                                <VerticalStackLayout Spacing="6">
+                                    <Grid ColumnDefinitions="*, Auto">
+                                        <Label Text="{Binding Title}" TextColor="{StaticResource TextDark}" 
+                                               FontSize="12" FontAttributes="Bold" LineBreakMode="TailTruncation"/>
+                                        <Label Grid.Column="1" Text="{Binding Score, StringFormat='Score: {0:F2}'}" 
+                                               TextColor="#059669" FontSize="11" FontAttributes="Bold" VerticalOptions="Center"/>
+                                    </Grid>
+                                    <Label Text="{Binding Text}" TextColor="{StaticResource TextGray}" 
+                                           FontSize="11" LineHeight="1.2" MaxLines="4" LineBreakMode="TailTruncation"/>
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </Grid>
+        </Grid>
+    </Grid>
+</ContentPage>
